@@ -63,6 +63,34 @@
       color: #64748b;
       font-size: 13px;
     }
+    .stepper {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+    .step-pill {
+      padding: 9px 10px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 600;
+      text-align: center;
+      background: #f1f5f9;
+      color: #64748b;
+      border: 1.5px solid #e2e8f0;
+    }
+    .step-pill.active {
+      background: #e0f2fe;
+      color: #005b8f;
+      border-color: #005b8f;
+    }
+    .step-pill.done {
+      background: #ecfdf5;
+      color: #065f46;
+      border-color: #6ee7b7;
+    }
+    .step-section { display: none; }
+    .step-section.active { display: block; }
     label {
       display: block;
       font-weight: 600;
@@ -84,23 +112,60 @@
       border-color: #005b8f;
     }
     .gps-box {
-      padding: 12px;
+      padding: 14px;
       border-radius: 10px;
       font-size: 13px;
       margin-top: 4px;
       background: #f8fafc;
       border: 1px solid #cbd5e1;
-      line-height: 1.4;
+      line-height: 1.5;
     }
     .gps-ok {
       background: #ecfdf5;
       border-color: #6ee7b7;
       color: #065f46;
     }
+    .gps-warn {
+      background: #fffbeb;
+      border-color: #fcd34d;
+      color: #92400e;
+    }
     .gps-err {
       background: #fef2f2;
       border-color: #fca5a5;
       color: #991b1b;
+    }
+    .distance-badge {
+      display: inline-block;
+      margin-top: 6px;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 12px;
+    }
+    .badge-in { background: #d1fae5; color: #065f46; }
+    .badge-out { background: #fef3c7; color: #92400e; }
+    .summary-strip {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 12.5px;
+      color: #334155;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .link-btn {
+      background: none;
+      border: none;
+      color: #005b8f;
+      font-weight: 600;
+      font-size: 12px;
+      cursor: pointer;
+      text-decoration: underline;
     }
     .btn {
       width: 100%;
@@ -110,7 +175,7 @@
       font-weight: 600;
       font-size: 14px;
       cursor: pointer;
-      margin-top: 8px;
+      margin-top: 10px;
       transition: opacity 0.2s;
     }
     .btn:active { opacity: 0.85; }
@@ -122,7 +187,7 @@
     .btn-primary {
       background: #005b8f;
       color: #ffffff;
-      margin-top: 18px;
+      margin-top: 16px;
       padding: 13px;
       font-size: 15px;
     }
@@ -150,6 +215,7 @@
       display: none;
       text-align: center;
       font-weight: 600;
+      line-height: 1.45;
     }
   </style>
 </head>
@@ -168,45 +234,118 @@
       <p>PT PLN ICON PLUS • Zona Waktu WITA</p>
     </div>
 
-    <label>ID / NIM Mahasiswa</label>
-    <input type="text" id="idMagang" value="230611020087" required>
-
-    <label>Nama Lengkap</label>
-    <input type="text" id="namaMahasiswa" value="Gabriella Putri Najoan" required>
-
-    <label>Jenis Presensi</label>
-    <select id="jenisAbsen">
-      <option value="Masuk">Masuk</option>
-      <option value="Pulang">Pulang</option>
-      <option value="Izin">Izin</option>
-      <option value="Sakit">Sakit</option>
-    </select>
-
-    <label>Lokasi GPS Saat Ini</label>
-    <div id="gpsStatus" class="gps-box">Ketuk tombol di bawah untuk mengunci lokasi.</div>
-    <button type="button" class="btn btn-outline" onclick="ambilGPS()">📍 Perbarui Titik GPS</button>
-
-    <label>Foto Selfie Kehadiran</label>
-    <div class="cam-grid">
-      <button type="button" class="btn btn-outline" onclick="bukaKamera()">🎥 Kamera Live</button>
-      <button type="button" class="btn btn-outline" onclick="document.getElementById('fileInput').click()">📷 Kamera HP / File</button>
+    <!-- Indikator 2 Tahap -->
+    <div class="stepper">
+      <div id="pill1" class="step-pill active">Tahap 1: Cek Lokasi & Jarak</div>
+      <div id="pill2" class="step-pill">Tahap 2: Data & Foto Selfie</div>
     </div>
-    <input type="file" id="fileInput" accept="image/*" capture="user" style="display:none" onchange="handleFile(event)">
-    <video id="video" autoplay playsinline></video>
-    <button type="button" id="btnJepret" class="btn btn-outline" style="display:none" onclick="jepretFoto()">📸 Ambil Foto Sekarang</button>
-    <img id="preview" class="preview">
-    <canvas id="canvas" style="display:none"></canvas>
 
-    <label>Catatan / Aktivitas (Opsional)</label>
-    <textarea id="catatan" rows="2" placeholder="Contoh: Hadir tepat waktu di kantor..."></textarea>
+    <!-- TAHAP 1: LOKASI & JARAK -->
+    <div id="step1" class="step-section active">
+      <label>Titik Kantor Referensi</label>
+      <div class="gps-box" style="font-size: 12.5px; color: #475569;">
+        🏢 <b>PT PLN ICON PLUS (Manado)</b><br>
+        Koordinat: <code>1.462479, 124.833687</code> • Batas Radius: <b>200 meter</b>
+      </div>
 
-    <button type="button" id="btnKirim" class="btn btn-primary" onclick="kirimPresensi()">✅ Kirim Presensi</button>
-    <div id="statusMsg" class="status-msg"></div>
+      <label>Lokasi GPS Anda Saat Ini</label>
+      <div id="gpsStatus" class="gps-box">Ketuk tombol di bawah untuk mendeteksi lokasi & menghitung jarak dari kantor.</div>
+
+      <button type="button" class="btn btn-outline" onclick="ambilGPS()">📍 Cek & Perbarui Titik GPS</button>
+      <button type="button" id="btnLanjut" class="btn btn-primary" disabled onclick="keTahap2()">Lanjut ke Tahap 2 ➔</button>
+    </div>
+
+    <!-- TAHAP 2: DATA ABSENSI & FOTO -->
+    <div id="step2" class="step-section">
+      <div class="summary-strip">
+        <span id="ringkasanJarak">📍 Jarak: -</span>
+        <button type="button" class="link-btn" onclick="keTahap1()">Ubah Lokasi</button>
+      </div>
+
+      <label>ID / NIM Mahasiswa</label>
+      <input type="text" id="idMagang" value="230611020087" required>
+
+      <label>Nama Lengkap</label>
+      <input type="text" id="namaMahasiswa" value="Gabriella Putri Najoan" required>
+
+      <label>Jenis Presensi</label>
+      <select id="jenisAbsen">
+        <option value="Masuk">Masuk</option>
+        <option value="Pulang">Pulang</option>
+        <option value="Izin">Izin</option>
+        <option value="Sakit">Sakit</option>
+      </select>
+
+      <label>Foto Selfie Kehadiran</label>
+      <div class="cam-grid">
+        <button type="button" class="btn btn-outline" onclick="bukaKamera()">🎥 Kamera Live</button>
+        <button type="button" class="btn btn-outline" onclick="document.getElementById('fileInput').click()">📷 Kamera HP / File</button>
+      </div>
+      <input type="file" id="fileInput" accept="image/*" capture="user" style="display:none" onchange="handleFile(event)">
+      <video id="video" autoplay playsinline></video>
+      <button type="button" id="btnJepret" class="btn btn-outline" style="display:none" onclick="jepretFoto()">📸 Ambil Foto Sekarang</button>
+      <img id="preview" class="preview">
+      <canvas id="canvas" style="display:none"></canvas>
+
+      <label>Catatan / Aktivitas (Opsional)</label>
+      <textarea id="catatan" rows="2" placeholder="Contoh: Hadir tepat waktu di kantor..."></textarea>
+
+      <button type="button" id="btnKirim" class="btn btn-primary" onclick="kirimPresensi()">✅ Kirim Presensi</button>
+      <div id="statusMsg" class="status-msg"></div>
+    </div>
   </div>
 
   <script>
     const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzBZT0G2_KmzltqMzpQO9pzOe-oWItUneR2OJfmKtmfd3-o97jnfnEtmLwSbHMNiVPL/exec";
-    let lat = "", lng = "", fotoBase64 = "", stream = null;
+
+    // Koordinat & Radius Kantor PT PLN ICON PLUS (sesuai sheet Pengaturan_Kantor)
+    const KANTOR_LAT = 1.462479;
+    const KANTOR_LNG = 124.833687;
+    const RADIUS_MAX_METER = 200;
+
+    let lat = "", lng = "", jarakMeter = 0, statusLokasi = "", fotoBase64 = "", stream = null;
+
+    // Rumus Haversine untuk menghitung jarak akurat dalam meter
+    function hitungJarakMeter(lat1, lon1, lat2, lon2) {
+      const R = 6371000; // Radius bumi dalam meter
+      const toRad = (deg) => deg * (Math.PI / 180);
+      const dLat = toRad(lat2 - lat1);
+      const dLon = toRad(lon2 - lon1);
+      const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+                Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) *
+                Math.sin(dLon / 2) * Math.sin(dLon / 2);
+      const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+      return R * c;
+    }
+
+    function formatJarak(meter) {
+      if (meter >= 1000) {
+        return `${meter.toLocaleString('id-ID', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} m (${(meter / 1000).toFixed(2)} km)`;
+      }
+      return `${meter.toFixed(1)} meter`;
+    }
+
+    function prosesKoordinat(pos) {
+      lat = pos.coords.latitude;
+      lng = pos.coords.longitude;
+      jarakMeter = hitungJarakMeter(lat, lng, KANTOR_LAT, KANTOR_LNG);
+      const dalamRadius = jarakMeter <= RADIUS_MAX_METER;
+      statusLokasi = dalamRadius ? "Dalam Radius" : "Luar Radius";
+
+      const box = document.getElementById("gpsStatus");
+      box.className = dalamRadius ? "gps-box gps-ok" : "gps-box gps-warn";
+      box.innerHTML = `
+        ✅ <b>Titik GPS Terkunci:</b> ${lat.toFixed(6)}, ${lng.toFixed(6)}<br>
+        📏 <b>Jarak dari Kantor:</b> ${formatJarak(jarakMeter)}<br>
+        <span class="distance-badge ${dalamRadius ? 'badge-in' : 'badge-out'}">
+          ${dalamRadius ? '🟢 Dalam Radius Kantor (≤ 200 m)' : '🟠 Luar Radius Kantor (> 200 m)'}
+        </span>
+      `;
+
+      document.getElementById("ringkasanJarak").innerHTML =
+        `📏 Jarak: <b>${formatJarak(jarakMeter)}</b> (${statusLokasi})`;
+      document.getElementById("btnLanjut").disabled = false;
+    }
 
     function ambilGPS() {
       const box = document.getElementById("gpsStatus");
@@ -220,29 +359,37 @@
       }
 
       navigator.geolocation.getCurrentPosition(
-        (pos) => {
-          lat = pos.coords.latitude;
-          lng = pos.coords.longitude;
-          box.className = "gps-box gps-ok";
-          box.innerHTML = `✅ Lokasi terkunci:<br><b>${lat.toFixed(6)}, ${lng.toFixed(6)}</b>`;
-        },
-        (err) => {
+        prosesKoordinat,
+        () => {
           navigator.geolocation.getCurrentPosition(
-            (pos2) => {
-              lat = pos2.coords.latitude;
-              lng = pos2.coords.longitude;
-              box.className = "gps-box gps-ok";
-              box.innerHTML = `✅ Lokasi terkunci:<br><b>${lat.toFixed(6)}, ${lng.toFixed(6)}</b>`;
-            },
+            prosesKoordinat,
             (err2) => {
               box.className = "gps-box gps-err";
-              box.innerHTML = `❌ Lokasi ditolak (${err2.message}).<br>Buka <b>Pengaturan iPad > Privasi & Keamanan > Layanan Lokasi > Situs Web Safari > Saat Menggunakan App</b>.`;
+              box.innerHTML = `❌ Lokasi ditolak (${err2.message}).<br>Buka <b>Pengaturan iPad/HP > Privasi & Keamanan > Layanan Lokasi > Safari/Browser > Saat Menggunakan App</b>.`;
             },
             { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 }
           );
         },
         { enableHighAccuracy: false, timeout: 10000, maximumAge: 60000 }
       );
+    }
+
+    function keTahap2() {
+      if (!lat || !lng) {
+        alert("Silakan kunci titik GPS Anda terlebih dahulu pada Tahap 1.");
+        return;
+      }
+      document.getElementById("step1").classList.remove("active");
+      document.getElementById("step2").classList.add("active");
+      document.getElementById("pill1").className = "step-pill done";
+      document.getElementById("pill2").className = "step-pill active";
+    }
+
+    function keTahap1() {
+      document.getElementById("step2").classList.remove("active");
+      document.getElementById("step1").classList.add("active");
+      document.getElementById("pill1").className = "step-pill active";
+      document.getElementById("pill2").className = "step-pill";
     }
 
     async function bukaKamera() {
@@ -299,7 +446,7 @@
     async function kirimPresensi() {
       const btn = document.getElementById("btnKirim");
       const msg = document.getElementById("statusMsg");
-      if (!lat || !lng) { alert("Titik GPS belum terkunci. Tekan Perbarui Titik GPS terlebih dahulu."); return; }
+      if (!lat || !lng) { alert("Titik GPS belum terkunci."); return; }
       if (!fotoBase64) { alert("Silakan ambil foto selfie terlebih dahulu."); return; }
 
       btn.disabled = true;
@@ -312,6 +459,8 @@
         jenisAbsen: document.getElementById("jenisAbsen").value,
         latitude: lat,
         longitude: lng,
+        jarakMeter: Number(jarakMeter.toFixed(1)),
+        statusLokasi: statusLokasi,
         fotoBase64: fotoBase64,
         catatan: document.getElementById("catatan").value.trim()
       };
@@ -326,7 +475,7 @@
         msg.style.display = "block";
         msg.style.background = "#ecfdf5";
         msg.style.color = "#065f46";
-        msg.innerText = "✅ Presensi berhasil dikirim ke Google Spreadsheet!";
+        msg.innerHTML = `✅ Presensi berhasil dikirim!<br>Jarak tercatat: <b>${formatJarak(jarakMeter)}</b> (${statusLokasi})`;
       } catch (err) {
         msg.style.display = "block";
         msg.style.background = "#fef2f2";
