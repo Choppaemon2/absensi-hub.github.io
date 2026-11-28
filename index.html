@@ -2,491 +2,750 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Presensi Magang PT PLN ICON PLUS</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Presensi Mahasiswa Magang - PT PLN ICON PLUS</title>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, Arial, sans-serif; }
-    body {
-      background: #f8fafc;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      padding: 16px;
+    :root {
+      --primary: #005b8f;
+      --primary-dark: #004166;
+      --accent: #00a8e8;
+      --success: #16a34a;
+      --warning: #d97706;
+      --danger: #dc2626;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #cbd5e1;
     }
-    .top-bar {
-      width: 100%;
-      max-width: 520px;
-      background: #e0f2fe;
-      border: 1px solid #bae6fd;
-      color: #0369a1;
-      padding: 10px 14px;
-      border-radius: 10px;
-      margin-bottom: 10px;
-      font-size: 13px;
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      padding: 16px;
       display: flex;
-      justify-content: space-between;
+      justify-content: center;
+      min-height: 100vh;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 480px;
+    }
+
+    .header-card {
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: #ffffff;
+      padding: 20px;
+      border-radius: 16px;
+      margin-bottom: 16px;
+      box-shadow: 0 4px 12px rgba(0, 91, 143, 0.2);
+      text-align: center;
+    }
+
+    .header-card h1 {
+      font-size: 1.25rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .header-card p {
+      font-size: 0.85rem;
+      opacity: 0.9;
+    }
+
+    .clock-badge {
+      display: inline-block;
+      margin-top: 10px;
+      background: rgba(255, 255, 255, 0.16);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      letter-spacing: 0.3px;
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 16px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+      border: 1px solid #e2e8f0;
+    }
+
+    .step-title {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 14px;
+      display: flex;
       align-items: center;
       gap: 8px;
     }
-    .btn-open {
-      background: #005b8f;
-      color: #ffffff;
-      text-decoration: none;
-      padding: 6px 12px;
-      border-radius: 7px;
+
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.85rem;
       font-weight: 600;
-      font-size: 12px;
-      white-space: nowrap;
+      margin-bottom: 6px;
+      color: var(--text);
     }
-    .frame-box {
+
+    input[type="text"],
+    select,
+    textarea {
       width: 100%;
-      max-width: 520px;
-      background: #ffffff;
+      padding: 11px 13px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.95rem;
+      color: var(--text);
+      background: #fff;
+      transition: border-color 0.2s;
+    }
+
+    input[type="text"]:focus,
+    select:focus,
+    textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 72px;
+    }
+
+    .btn {
+      width: 100%;
+      padding: 12px 16px;
       border: none;
-      border-radius: 16px;
-      overflow: hidden;
-      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.08);
-      padding: 22px 20px;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: all 0.2s;
     }
-    .header {
-      text-align: center;
-      border-bottom: 2px solid #e2e8f0;
-      padding-bottom: 14px;
-      margin-bottom: 16px;
+
+    .btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
     }
-    .header h2 {
-      color: #005b8f;
-      font-size: 20px;
-      margin-bottom: 4px;
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
     }
-    .header p {
-      color: #64748b;
-      font-size: 13px;
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-dark);
     }
-    .stepper {
+
+    .btn-success {
+      background: var(--success);
+      color: #fff;
+    }
+
+    .btn-success:hover:not(:disabled) {
+      background: #15803d;
+    }
+
+    .btn-outline {
+      background: #f8fafc;
+      color: var(--primary);
+      border: 1.5px solid var(--primary);
+    }
+
+    .btn-outline:hover:not(:disabled) {
+      background: #e0f2fe;
+    }
+
+    .btn-sm {
+      padding: 9px 12px;
+      font-size: 0.85rem;
+    }
+
+    .btn-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 8px;
-      margin-bottom: 18px;
+      margin-bottom: 10px;
     }
-    .step-pill {
-      padding: 9px 10px;
-      border-radius: 10px;
-      font-size: 12px;
-      font-weight: 600;
-      text-align: center;
-      background: #f1f5f9;
-      color: #64748b;
-      border: 1.5px solid #e2e8f0;
+
+    .profile-box {
+      background: #f0f9ff;
+      border: 1px solid #bae6fd;
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 16px;
+      font-size: 0.85rem;
     }
-    .step-pill.active {
-      background: #e0f2fe;
-      color: #005b8f;
-      border-color: #005b8f;
-    }
-    .step-pill.done {
-      background: #ecfdf5;
-      color: #065f46;
-      border-color: #6ee7b7;
-    }
-    .step-section { display: none; }
-    .step-section.active { display: block; }
-    label {
+
+    .profile-box strong {
+      color: var(--primary-dark);
+      font-size: 0.95rem;
       display: block;
-      font-weight: 600;
-      font-size: 13px;
-      color: #334155;
-      margin: 14px 0 6px;
+      margin-bottom: 4px;
     }
-    input, select, textarea {
-      width: 100%;
-      padding: 10px 12px;
-      border: 1.5px solid #cbd5e1;
+
+    .profile-meta {
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .status-box {
+      padding: 11px 13px;
       border-radius: 10px;
-      font-size: 14px;
-      color: #0f172a;
-      background: #ffffff;
+      font-size: 0.85rem;
+      line-height: 1.45;
+      margin-bottom: 12px;
+      border: 1px solid transparent;
     }
-    input:focus, select:focus, textarea:focus {
-      outline: none;
-      border-color: #005b8f;
-    }
-    .gps-box {
-      padding: 14px;
-      border-radius: 10px;
-      font-size: 13px;
-      margin-top: 4px;
+
+    .status-info {
       background: #f8fafc;
-      border: 1px solid #cbd5e1;
-      line-height: 1.5;
+      border-color: #cbd5e1;
+      color: #334155;
     }
-    .gps-ok {
-      background: #ecfdf5;
-      border-color: #6ee7b7;
-      color: #065f46;
+
+    .status-ok {
+      background: #dcfce7;
+      border-color: #86efac;
+      color: #166534;
     }
-    .gps-warn {
-      background: #fffbeb;
+
+    .status-warn {
+      background: #fef3c7;
       border-color: #fcd34d;
       color: #92400e;
     }
-    .gps-err {
-      background: #fef2f2;
+
+    .status-err {
+      background: #fee2e2;
       border-color: #fca5a5;
       color: #991b1b;
     }
-    .distance-badge {
-      display: inline-block;
-      margin-top: 6px;
-      padding: 4px 10px;
-      border-radius: 6px;
-      font-weight: 700;
-      font-size: 12px;
-    }
-    .badge-in { background: #d1fae5; color: #065f46; }
-    .badge-out { background: #fef3c7; color: #92400e; }
-    .summary-strip {
-      background: #f8fafc;
-      border: 1px solid #cbd5e1;
-      border-radius: 10px;
-      padding: 10px 12px;
-      font-size: 12.5px;
-      color: #334155;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 6px;
-    }
-    .link-btn {
-      background: none;
-      border: none;
-      color: #005b8f;
-      font-weight: 600;
-      font-size: 12px;
-      cursor: pointer;
-      text-decoration: underline;
-    }
-    .btn {
+
+    .camera-wrapper {
+      position: relative;
       width: 100%;
-      padding: 11px;
-      border: none;
-      border-radius: 10px;
-      font-weight: 600;
-      font-size: 14px;
-      cursor: pointer;
-      margin-top: 10px;
-      transition: opacity 0.2s;
+      border-radius: 12px;
+      overflow: hidden;
+      background: #0f172a;
+      margin-bottom: 10px;
+      display: none;
     }
-    .btn:active { opacity: 0.85; }
-    .btn-outline {
-      background: #ffffff;
-      border: 1.5px solid #005b8f;
-      color: #005b8f;
-    }
-    .btn-primary {
-      background: #005b8f;
-      color: #ffffff;
-      margin-top: 16px;
-      padding: 13px;
-      font-size: 15px;
-    }
-    .btn-primary:disabled {
-      background: #94a3b8;
-      cursor: not-allowed;
-    }
-    .cam-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-    }
-    video, img.preview {
+
+    video,
+    #previewImg {
       width: 100%;
-      border-radius: 10px;
-      margin-top: 10px;
-      display: none;
-      border: 1px solid #cbd5e1;
+      max-height: 320px;
+      object-fit: cover;
+      display: block;
+      border-radius: 12px;
     }
-    .status-msg {
-      margin-top: 14px;
-      padding: 12px;
-      border-radius: 10px;
-      font-size: 13px;
+
+    #previewImg {
       display: none;
+      border: 2px solid var(--success);
+      margin-bottom: 10px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .spinner {
+      width: 16px;
+      height: 16px;
+      border: 2.5px solid rgba(255, 255, 255, 0.35);
+      border-top-color: #ffffff;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .footer-note {
       text-align: center;
-      font-weight: 600;
-      line-height: 1.45;
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 8px;
+      margin-bottom: 20px;
     }
   </style>
 </head>
 <body>
 
-  <div class="top-bar">
-    <span>Jika GPS/Kamera tidak muncul di HP, buka layar penuh:</span>
-    <a class="btn-open" href="https://presensi-iconplus.vercel.app" target="_blank" rel="noopener">
-      Buka Layar Penuh ↗
-    </a>
+<div class="container">
+  <!-- Header -->
+  <div class="header-card">
+    <h1>PRESENSI MAHASISWA MAGANG</h1>
+    <p>PT PLN ICON PLUS</p>
+    <div class="clock-badge" id="liveClock">Memuat waktu WITA...</div>
   </div>
 
-  <div class="frame-box">
-    <div class="header">
-      <h2>Presensi Magang</h2>
-      <p>PT PLN ICON PLUS • Zona Waktu WITA</p>
+  <!-- Alert Global -->
+  <div id="globalAlert" class="status-box hidden"></div>
+
+  <!-- TAHAP 1: Verifikasi Identitas -->
+  <div id="stepVerify" class="card">
+    <div class="step-title">1. Verifikasi Identitas Peserta</div>
+    <div class="form-group">
+      <label for="inputId">ID Magang / NIM</label>
+      <input type="text" id="inputId" placeholder="Contoh: 230611020087" autocomplete="off">
+    </div>
+    <div class="form-group">
+      <label for="inputNama">Nama Lengkap (Sesuai Data Terdaftar)</label>
+      <input type="text" id="inputNama" placeholder="Contoh: Gabriella Putri Najoan" autocomplete="off">
+    </div>
+    <button type="button" class="btn btn-primary" id="btnVerify" onclick="prosesVerifikasi()">
+      Lanjutkan Presensi
+    </button>
+  </div>
+
+  <!-- TAHAP 2: Form Presensi, GPS & Selfie -->
+  <div id="stepAbsensi" class="card hidden">
+    <div class="step-title">2. Formulir Kehadiran</div>
+
+    <div class="profile-box">
+      <strong id="dispNama">-</strong>
+      <div class="profile-meta" id="dispMeta">-</div>
     </div>
 
-    <!-- Indikator 2 Tahap -->
-    <div class="stepper">
-      <div id="pill1" class="step-pill active">Tahap 1: Cek Lokasi & Jarak</div>
-      <div id="pill2" class="step-pill">Tahap 2: Data & Foto Selfie</div>
-    </div>
-
-    <!-- TAHAP 1: LOKASI & JARAK -->
-    <div id="step1" class="step-section active">
-      <label>Titik Kantor Referensi</label>
-      <div class="gps-box" style="font-size: 12.5px; color: #475569;">
-        🏢 <b>PT PLN ICON PLUS (Manado)</b><br>
-        Koordinat: <code>1.462479, 124.833687</code> • Batas Radius: <b>200 meter</b>
-      </div>
-
-      <label>Lokasi GPS Anda Saat Ini</label>
-      <div id="gpsStatus" class="gps-box">Ketuk tombol di bawah untuk mendeteksi lokasi & menghitung jarak dari kantor.</div>
-
-      <button type="button" class="btn btn-outline" onclick="ambilGPS()">📍 Cek & Perbarui Titik GPS</button>
-      <button type="button" id="btnLanjut" class="btn btn-primary" disabled onclick="keTahap2()">Lanjut ke Tahap 2 ➔</button>
-    </div>
-
-    <!-- TAHAP 2: DATA ABSENSI & FOTO -->
-    <div id="step2" class="step-section">
-      <div class="summary-strip">
-        <span id="ringkasanJarak">📍 Jarak: -</span>
-        <button type="button" class="link-btn" onclick="keTahap1()">Ubah Lokasi</button>
-      </div>
-
-      <label>ID / NIM Mahasiswa</label>
-      <input type="text" id="idMagang" value="230611020087" required>
-
-      <label>Nama Lengkap</label>
-      <input type="text" id="namaMahasiswa" value="Gabriella Putri Najoan" required>
-
-      <label>Jenis Presensi</label>
-      <select id="jenisAbsen">
+    <div class="form-group">
+      <label for="jenisAbsen">Jenis Presensi</label>
+      <select id="jenisAbsen" onchange="ubahJenisAbsen()">
         <option value="Masuk">Masuk</option>
         <option value="Pulang">Pulang</option>
-        <option value="Izin">Izin</option>
-        <option value="Sakit">Sakit</option>
+        <option value="Izin">Izin (Tidak Hadir / Sakit / Keperluan Kampus)</option>
       </select>
-
-      <label>Foto Selfie Kehadiran</label>
-      <div class="cam-grid">
-        <button type="button" class="btn btn-outline" onclick="bukaKamera()">🎥 Kamera Live</button>
-        <button type="button" class="btn btn-outline" onclick="document.getElementById('fileInput').click()">📷 Kamera HP / File</button>
-      </div>
-      <input type="file" id="fileInput" accept="image/*" capture="user" style="display:none" onchange="handleFile(event)">
-      <video id="video" autoplay playsinline></video>
-      <button type="button" id="btnJepret" class="btn btn-outline" style="display:none" onclick="jepretFoto()">📸 Ambil Foto Sekarang</button>
-      <img id="preview" class="preview">
-      <canvas id="canvas" style="display:none"></canvas>
-
-      <label>Catatan / Aktivitas (Opsional)</label>
-      <textarea id="catatan" rows="2" placeholder="Contoh: Hadir tepat waktu di kantor..."></textarea>
-
-      <button type="button" id="btnKirim" class="btn btn-primary" onclick="kirimPresensi()">✅ Kirim Presensi</button>
-      <div id="statusMsg" class="status-msg"></div>
     </div>
+
+    <!-- Bagian GPS & Selfie (Sembunyi otomatis jika memilih Izin) -->
+    <div id="blokLokasiFoto">
+      <!-- GPS -->
+      <div class="form-group">
+        <label>Lokasi GPS Saat Ini</label>
+        <div id="gpsStatus" class="status-box status-info">
+          Menunggu deteksi lokasi GPS...
+        </div>
+        <button type="button" class="btn btn-outline btn-sm" onclick="ambilLokasiGPS()">
+          📍 Perbarui Titik GPS
+        </button>
+      </div>
+
+      <!-- Kamera Selfie -->
+      <div class="form-group">
+        <label>Foto Selfie Kehadiran</label>
+        <div class="btn-grid">
+          <button type="button" class="btn btn-outline btn-sm" onclick="mulaiKameraLive()">
+            🎥 Kamera Live
+          </button>
+          <button type="button" class="btn btn-outline btn-sm" onclick="document.getElementById('fileKamera').click()">
+            📷 Kamera HP / File
+          </button>
+        </div>
+
+        <input type="file" id="fileKamera" accept="image/*" capture="user" class="hidden" onchange="prosesFileFoto(event)">
+
+        <div class="camera-wrapper" id="cameraWrapper">
+          <video id="videoStream" autoplay playsinline></video>
+          <div style="padding: 8px; background: #0f172a;">
+            <button type="button" class="btn btn-primary btn-sm" onclick="ambilJepretanLive()">
+              📸 Ambil Foto Sekarang
+            </button>
+          </div>
+        </div>
+
+        <img id="previewImg" alt="Preview Selfie">
+        <div id="fotoStatus" class="status-box status-info">
+          Belum ada foto selfie diambil.
+        </div>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label for="keterangan">Keterangan <span id="ketWajibLabel" style="color:var(--muted); font-weight:400;">(Opsional)</span></label>
+      <textarea id="keterangan" placeholder="Tambahkan catatan jika diperlukan..."></textarea>
+    </div>
+
+    <button type="button" class="btn btn-success" id="btnSubmit" onclick="kirimPresensi()">
+      ✅ Kirim Presensi Sekarang
+    </button>
+
+    <button type="button" class="btn btn-outline btn-sm" style="margin-top: 10px;" onclick="kembaliVerifikasi()">
+      Ganti Akun / Kembali
+    </button>
   </div>
 
-  <script>
-    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzBZT0G2_KmzltqMzpQO9pzOe-oWItUneR2OJfmKtmfd3-o97jnfnEtmLwSbHMNiVPL/exec";
+  <div class="footer-note">
+    Sistem Presensi Digital Magang • PT PLN ICON PLUS
+  </div>
+</div>
 
-    // Koordinat & Radius Kantor PT PLN ICON PLUS (sesuai sheet Pengaturan_Kantor)
-    const KANTOR_LAT = 1.462479;
-    const KANTOR_LNG = 124.833687;
-    const RADIUS_MAX_METER = 200;
+<canvas id="compressCanvas" class="hidden"></canvas>
 
-    let lat = "", lng = "", jarakMeter = 0, statusLokasi = "", fotoBase64 = "", stream = null;
+<script>
+  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzBZT0G2_KmzltqMzpQO9pzOe-oWItUneR2OJfmKtmfd3-o97jnfnEtmLwSbHMNiVPL/exec";
 
-    // Rumus Haversine untuk menghitung jarak akurat dalam meter
-    function hitungJarakMeter(lat1, lon1, lat2, lon2) {
-      const R = 6371000; // Radius bumi dalam meter
-      const toRad = (deg) => deg * (Math.PI / 180);
-      const dLat = toRad(lat2 - lat1);
-      const dLon = toRad(lon2 - lon1);
-      const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
-                Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) *
-                Math.sin(dLon / 2) * Math.sin(dLon / 2);
-      const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-      return R * c;
+  // Data Peserta Terdaftar (Sinkron dengan Sheet Data_Mahasiswa)
+  const DAFTAR_MAHASISWA = [
+    {
+      id_magang: "230611020087",
+      nama_lengkap: "Gabriella Putri Najoan",
+      universitas: "Universitas Sam Ratulangi",
+      jurusan: "Manajemen (Keuangan)",
+      divisi: "Customer Loyalty"
+    },
+    {
+      id_magang: "230611020080",
+      nama_lengkap: "Naura",
+      universitas: "Universitas Sam Ratulangi",
+      jurusan: "Manajemen (Keuangan)",
+      divisi: "HAR Corporate"
+    }
+  ];
+
+  // Pengaturan Lokasi Kantor PT PLN ICON PLUS (Sinkron dengan Sheet Pengaturan_Kantor)
+  const dataKantor = {
+    nama_perusahaan: "PT PLN ICON PLUS",
+    lat: 1.462479,
+    lng: 124.833687,
+    radius: 200
+  };
+
+  let dataMahasiswa = null;
+  let currentLat = null;
+  let currentLng = null;
+  let imageBase64Data = null;
+  let mediaStream = null;
+
+  // Jam Real-Time WITA (Asia/Makassar)
+  function updateClock() {
+    const now = new Date();
+    const options = {
+      timeZone: 'Asia/Makassar',
+      weekday: 'long',
+      year: 'numeric',
+      month: 'short',
+      day: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+      hour12: false
+    };
+    document.getElementById('liveClock').textContent =
+      new Intl.DateTimeFormat('id-ID', options).format(now) + ' WITA';
+  }
+  setInterval(updateClock, 1000);
+  updateClock();
+
+  function showAlert(msg, type) {
+    const el = document.getElementById('globalAlert');
+    el.className = 'status-box status-' + type;
+    el.textContent = msg;
+    el.classList.remove('hidden');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function hideAlert() {
+    document.getElementById('globalAlert').classList.add('hidden');
+  }
+
+  // TAHAP 1: Verifikasi Identitas Peserta
+  function prosesVerifikasi() {
+    hideAlert();
+    const idVal = document.getElementById('inputId').value.trim();
+    const namaVal = document.getElementById('inputNama').value.trim();
+
+    if (!idVal || !namaVal) {
+      showAlert('Harap isi ID Magang/NIM dan Nama Lengkap terlebih dahulu.', 'warn');
+      return;
     }
 
-    function formatJarak(meter) {
-      if (meter >= 1000) {
-        return `${meter.toLocaleString('id-ID', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} m (${(meter / 1000).toFixed(2)} km)`;
+    const cocok = DAFTAR_MAHASISWA.find(m =>
+      m.id_magang === idVal &&
+      m.nama_lengkap.toLowerCase().includes(namaVal.toLowerCase())
+    );
+
+    if (!cocok) {
+      showAlert('ID Magang/NIM atau Nama Lengkap tidak ditemukan dalam daftar peserta aktif.', 'err');
+      return;
+    }
+
+    dataMahasiswa = cocok;
+
+    document.getElementById('dispNama').textContent =
+      dataMahasiswa.nama_lengkap + ' (' + dataMahasiswa.id_magang + ')';
+    document.getElementById('dispMeta').textContent =
+      dataMahasiswa.universitas + ' • ' + dataMahasiswa.jurusan + ' • ' + dataMahasiswa.divisi;
+
+    document.getElementById('stepVerify').classList.add('hidden');
+    document.getElementById('stepAbsensi').classList.remove('hidden');
+
+    ubahJenisAbsen();
+  }
+
+  function kembaliVerifikasi() {
+    hentikanKamera();
+    hideAlert();
+    document.getElementById('stepAbsensi').classList.add('hidden');
+    document.getElementById('stepVerify').classList.remove('hidden');
+  }
+
+  function ubahJenisAbsen() {
+    const jenis = document.getElementById('jenisAbsen').value;
+    const blok = document.getElementById('blokLokasiFoto');
+    const ketLabel = document.getElementById('ketWajibLabel');
+
+    if (jenis === 'Izin') {
+      blok.classList.add('hidden');
+      hentikanKamera();
+      ketLabel.textContent = '(Wajib diisi untuk Izin)';
+      ketLabel.style.color = 'var(--danger)';
+    } else {
+      blok.classList.remove('hidden');
+      ketLabel.textContent = '(Opsional)';
+      ketLabel.style.color = 'var(--muted)';
+      ambilLokasiGPS();
+    }
+  }
+
+  // Hitung jarak Haversine (meter)
+  function hitungJarakMeter(lat1, lon1, lat2, lon2) {
+    const R = 6371000;
+    const dLat = (lat2 - lat1) * Math.PI / 180;
+    const dLon = (lon2 - lon1) * Math.PI / 180;
+    const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+              Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+              Math.sin(dLon / 2) * Math.sin(dLon / 2);
+    return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  }
+
+  function tampilkanHasilGPS(pos) {
+    currentLat = pos.coords.latitude;
+    currentLng = pos.coords.longitude;
+    const akurasi = Math.round(pos.coords.accuracy);
+
+    const jarak = hitungJarakMeter(currentLat, currentLng, dataKantor.lat, dataKantor.lng);
+    const dalamRadius = jarak <= dataKantor.radius;
+    const teksJarak = jarak >= 1000
+      ? `${jarak.toLocaleString('id-ID', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} meter (${(jarak / 1000).toFixed(2)} km)`
+      : `${jarak.toFixed(1)} meter`;
+
+    const gpsBox = document.getElementById('gpsStatus');
+    gpsBox.className = 'status-box ' + (dalamRadius ? 'status-ok' : 'status-warn');
+    gpsBox.innerHTML =
+      `<strong>${dalamRadius ? '✅ Dalam Radius Kantor' : '⚠️ Di Luar Radius Kantor'}</strong><br>` +
+      `Jarak ke ${dataKantor.nama_perusahaan}: <b>${teksJarak}</b> (Batas: ${dataKantor.radius} m)<br>` +
+      `Koordinat: ${currentLat.toFixed(6)}, ${currentLng.toFixed(6)} (±${akurasi} m)`;
+  }
+
+  // Deteksi GPS (Kompatibel iPadOS, iOS & Android)
+  function ambilLokasiGPS() {
+    const gpsBox = document.getElementById('gpsStatus');
+    gpsBox.className = 'status-box status-info';
+    gpsBox.textContent = 'Sedang mencari koordinat GPS akurat...';
+
+    if (!navigator.geolocation) {
+      gpsBox.className = 'status-box status-err';
+      gpsBox.textContent = 'Browser Anda tidak mendukung fitur GPS.';
+      return;
+    }
+
+    navigator.geolocation.getCurrentPosition(
+      tampilkanHasilGPS,
+      function() {
+        navigator.geolocation.getCurrentPosition(
+          tampilkanHasilGPS,
+          function(err) {
+            currentLat = null;
+            currentLng = null;
+            gpsBox.className = 'status-box status-err';
+            gpsBox.innerHTML =
+              'Gagal mendapatkan lokasi GPS (' + err.message + ').<br>' +
+              'Pastikan izin Lokasi aktif di pengaturan browser/iPad lalu tekan "Perbarui Titik GPS".';
+          },
+          { enableHighAccuracy: false, timeout: 15000, maximumAge: 60000 }
+        );
+      },
+      { enableHighAccuracy: true, timeout: 12000, maximumAge: 0 }
+    );
+  }
+
+  // Mode 1: Kamera Live WebRTC
+  async function mulaiKameraLive() {
+    const fotoBox = document.getElementById('fotoStatus');
+    const wrapper = document.getElementById('cameraWrapper');
+    const video = document.getElementById('videoStream');
+
+    try {
+      hentikanKamera();
+      mediaStream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: 'user', width: { ideal: 800 }, height: { ideal: 600 } },
+        audio: false
+      });
+      video.srcObject = mediaStream;
+      wrapper.style.display = 'block';
+      document.getElementById('previewImg').style.display = 'none';
+      fotoBox.className = 'status-box status-info';
+      fotoBox.textContent = 'Kamera aktif. Arahkan wajah ke kamera lalu klik "Ambil Foto Sekarang".';
+    } catch (err) {
+      fotoBox.className = 'status-box status-warn';
+      fotoBox.textContent =
+        'Kamera live diblokir browser (' + err.message + '). Silakan gunakan tombol "📷 Kamera HP / File" di sebelahnya.';
+    }
+  }
+
+  function hentikanKamera() {
+    if (mediaStream) {
+      mediaStream.getTracks().forEach(track => track.stop());
+      mediaStream = null;
+    }
+    document.getElementById('cameraWrapper').style.display = 'none';
+  }
+
+  function ambilJepretanLive() {
+    const video = document.getElementById('videoStream');
+    if (!video.videoWidth) return;
+
+    kompresGambarDariElemen(video, video.videoWidth, video.videoHeight);
+    hentikanKamera();
+  }
+
+  // Mode 2: Kamera Bawaan HP / Upload File
+  function prosesFileFoto(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+
+    hentikanKamera();
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      const img = new Image();
+      img.onload = function() {
+        kompresGambarDariElemen(img, img.width, img.height);
+      };
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function kompresGambarDariElemen(sourceEl, origW, origH) {
+    const maxDim = 800;
+    let targetW = origW;
+    let targetH = origH;
+
+    if (origW > maxDim || origH > maxDim) {
+      if (origW > origH) {
+        targetW = maxDim;
+        targetH = Math.round((origH * maxDim) / origW);
+      } else {
+        targetH = maxDim;
+        targetW = Math.round((origW * maxDim) / origH);
       }
-      return `${meter.toFixed(1)} meter`;
     }
 
-    function prosesKoordinat(pos) {
-      lat = pos.coords.latitude;
-      lng = pos.coords.longitude;
-      jarakMeter = hitungJarakMeter(lat, lng, KANTOR_LAT, KANTOR_LNG);
-      const dalamRadius = jarakMeter <= RADIUS_MAX_METER;
-      statusLokasi = dalamRadius ? "Dalam Radius" : "Luar Radius";
+    const canvas = document.getElementById('compressCanvas');
+    canvas.width = targetW;
+    canvas.height = targetH;
 
-      const box = document.getElementById("gpsStatus");
-      box.className = dalamRadius ? "gps-box gps-ok" : "gps-box gps-warn";
-      box.innerHTML = `
-        ✅ <b>Titik GPS Terkunci:</b> ${lat.toFixed(6)}, ${lng.toFixed(6)}<br>
-        📏 <b>Jarak dari Kantor:</b> ${formatJarak(jarakMeter)}<br>
-        <span class="distance-badge ${dalamRadius ? 'badge-in' : 'badge-out'}">
-          ${dalamRadius ? '🟢 Dalam Radius Kantor (≤ 200 m)' : '🟠 Luar Radius Kantor (> 200 m)'}
-        </span>
-      `;
+    const ctx = canvas.getContext('2d');
+    ctx.drawImage(sourceEl, 0, 0, targetW, targetH);
 
-      document.getElementById("ringkasanJarak").innerHTML =
-        `📏 Jarak: <b>${formatJarak(jarakMeter)}</b> (${statusLokasi})`;
-      document.getElementById("btnLanjut").disabled = false;
-    }
+    imageBase64Data = canvas.toDataURL('image/jpeg', 0.75);
 
-    function ambilGPS() {
-      const box = document.getElementById("gpsStatus");
-      box.className = "gps-box";
-      box.innerText = "Mencari lokasi iPad/HP... (ketuk Izinkan jika muncul pop-up)";
+    const preview = document.getElementById('previewImg');
+    preview.src = imageBase64Data;
+    preview.style.display = 'block';
 
-      if (!navigator.geolocation) {
-        box.className = "gps-box gps-err";
-        box.innerText = "Browser tidak mendukung layanan lokasi.";
+    const ukuranKB = Math.round((imageBase64Data.length * 3) / 4 / 1024);
+    const fotoBox = document.getElementById('fotoStatus');
+    fotoBox.className = 'status-box status-ok';
+    fotoBox.textContent = '✅ Foto selfie siap dikirim (' + ukuranKB + ' KB).';
+  }
+
+  // TAHAP 2: Kirim seluruh data presensi ke server Apps Script via fetch
+  async function kirimPresensi() {
+    hideAlert();
+    const jenis = document.getElementById('jenisAbsen').value;
+    const ket = document.getElementById('keterangan').value.trim();
+
+    if (jenis === 'Izin') {
+      if (!ket) {
+        showAlert('Harap isi alasan/keterangan izin terlebih dahulu.', 'warn');
         return;
       }
-
-      navigator.geolocation.getCurrentPosition(
-        prosesKoordinat,
-        () => {
-          navigator.geolocation.getCurrentPosition(
-            prosesKoordinat,
-            (err2) => {
-              box.className = "gps-box gps-err";
-              box.innerHTML = `❌ Lokasi ditolak (${err2.message}).<br>Buka <b>Pengaturan iPad/HP > Privasi & Keamanan > Layanan Lokasi > Safari/Browser > Saat Menggunakan App</b>.`;
-            },
-            { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 }
-          );
-        },
-        { enableHighAccuracy: false, timeout: 10000, maximumAge: 60000 }
-      );
-    }
-
-    function keTahap2() {
-      if (!lat || !lng) {
-        alert("Silakan kunci titik GPS Anda terlebih dahulu pada Tahap 1.");
+    } else {
+      if (currentLat === null || currentLng === null) {
+        showAlert('Koordinat GPS belum terdeteksi. Klik "Perbarui Titik GPS" dan izinkan akses lokasi.', 'warn');
         return;
       }
-      document.getElementById("step1").classList.remove("active");
-      document.getElementById("step2").classList.add("active");
-      document.getElementById("pill1").className = "step-pill done";
-      document.getElementById("pill2").className = "step-pill active";
-    }
-
-    function keTahap1() {
-      document.getElementById("step2").classList.remove("active");
-      document.getElementById("step1").classList.add("active");
-      document.getElementById("pill1").className = "step-pill active";
-      document.getElementById("pill2").className = "step-pill";
-    }
-
-    async function bukaKamera() {
-      const video = document.getElementById("video");
-      const btnJepret = document.getElementById("btnJepret");
-      try {
-        stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" }, audio: false });
-        video.srcObject = stream;
-        video.style.display = "block";
-        btnJepret.style.display = "block";
-        document.getElementById("preview").style.display = "none";
-      } catch (e) {
-        alert("Tidak bisa membuka kamera live: " + e.message + ". Gunakan tombol Kamera HP / File.");
+      if (!imageBase64Data) {
+        showAlert('Foto selfie wajib diambil sebelum mengirim presensi ' + jenis + '.', 'warn');
+        return;
       }
     }
 
-    function jepretFoto() {
-      const video = document.getElementById("video");
-      const canvas = document.getElementById("canvas");
-      const preview = document.getElementById("preview");
-      canvas.width = 480;
-      canvas.height = (video.videoHeight / video.videoWidth) * 480 || 640;
-      canvas.getContext("2d").drawImage(video, 0, 0, canvas.width, canvas.height);
-      fotoBase64 = canvas.toDataURL("image/jpeg", 0.75);
-      preview.src = fotoBase64;
-      preview.style.display = "block";
-      video.style.display = "none";
-      document.getElementById("btnJepret").style.display = "none";
-      if (stream) stream.getTracks().forEach(t => t.stop());
+    const btn = document.getElementById('btnSubmit');
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner"></span> Menyimpan Presensi & Foto...';
+
+    const payload = {
+      id_magang: dataMahasiswa.id_magang,
+      nama_mahasiswa: dataMahasiswa.nama_lengkap,
+      jenis_absen: jenis,
+      latitude: currentLat,
+      longitude: currentLng,
+      imageBase64: jenis === 'Izin' ? null : imageBase64Data,
+      keterangan: ket || '-',
+      device_info: navigator.userAgent.substring(0, 120)
+    };
+
+    try {
+      await fetch(SCRIPT_URL, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload)
+      });
+
+      btn.disabled = false;
+      btn.textContent = '✅ Kirim Presensi Sekarang';
+
+      showAlert('✅ Presensi ' + jenis + ' atas nama ' + dataMahasiswa.nama_lengkap + ' berhasil dikirim!', 'ok');
+
+      imageBase64Data = null;
+      document.getElementById('previewImg').style.display = 'none';
+      document.getElementById('fileKamera').value = '';
+      document.getElementById('keterangan').value = '';
+      document.getElementById('fotoStatus').className = 'status-box status-info';
+      document.getElementById('fotoStatus').textContent = 'Presensi tercatat. Ambil foto baru jika ingin presensi lagi.';
+    } catch (err) {
+      btn.disabled = false;
+      btn.textContent = '✅ Kirim Presensi Sekarang';
+      showAlert('Gagal mengirim ke server: ' + err.message, 'err');
     }
-
-    function handleFile(e) {
-      const file = e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = (ev) => {
-        const img = new Image();
-        img.onload = () => {
-          const canvas = document.getElementById("canvas");
-          const scale = 480 / img.width;
-          canvas.width = 480;
-          canvas.height = img.height * scale;
-          canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
-          fotoBase64 = canvas.toDataURL("image/jpeg", 0.75);
-          const preview = document.getElementById("preview");
-          preview.src = fotoBase64;
-          preview.style.display = "block";
-        };
-        img.src = ev.target.result;
-      };
-      reader.readAsDataURL(file);
-    }
-
-    async function kirimPresensi() {
-      const btn = document.getElementById("btnKirim");
-      const msg = document.getElementById("statusMsg");
-      if (!lat || !lng) { alert("Titik GPS belum terkunci."); return; }
-      if (!fotoBase64) { alert("Silakan ambil foto selfie terlebih dahulu."); return; }
-
-      btn.disabled = true;
-      btn.innerText = "Mengirim data...";
-      msg.style.display = "none";
-
-      const payload = {
-        idMagang: document.getElementById("idMagang").value.trim(),
-        namaMahasiswa: document.getElementById("namaMahasiswa").value.trim(),
-        jenisAbsen: document.getElementById("jenisAbsen").value,
-        latitude: lat,
-        longitude: lng,
-        jarakMeter: Number(jarakMeter.toFixed(1)),
-        statusLokasi: statusLokasi,
-        fotoBase64: fotoBase64,
-        catatan: document.getElementById("catatan").value.trim()
-      };
-
-      try {
-        await fetch(SCRIPT_URL, {
-          method: "POST",
-          mode: "no-cors",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify(payload)
-        });
-        msg.style.display = "block";
-        msg.style.background = "#ecfdf5";
-        msg.style.color = "#065f46";
-        msg.innerHTML = `✅ Presensi berhasil dikirim!<br>Jarak tercatat: <b>${formatJarak(jarakMeter)}</b> (${statusLokasi})`;
-      } catch (err) {
-        msg.style.display = "block";
-        msg.style.background = "#fef2f2";
-        msg.style.color = "#991b1b";
-        msg.innerText = "❌ Gagal mengirim: " + err.message;
-      } finally {
-        btn.disabled = false;
-        btn.innerText = "✅ Kirim Presensi";
-      }
-    }
-  </script>
+  }
+</script>
 
 </body>
 </html>
