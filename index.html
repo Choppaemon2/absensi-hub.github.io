@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Presensi Mahasiswa Magang - PT PLN ICON PLUS</title>
+  <title>Presensi Magang/PKL - PT PLN ICON PLUS</title>
   <style>
     :root {
       --primary: #005b8f;
@@ -297,7 +297,7 @@
 <div class="container">
   <!-- Header -->
   <div class="header-card">
-    <h1>PRESENSI MAHASISWA MAGANG</h1>
+    <h1>PRESENSI MAGANG/PKL</h1>
     <p>PT PLN ICON PLUS</p>
     <div class="clock-badge" id="liveClock">Memuat waktu WITA...</div>
   </div>
@@ -309,7 +309,7 @@
   <div id="stepVerify" class="card">
     <div class="step-title">1. Verifikasi Identitas Peserta</div>
     <div class="form-group">
-      <label for="inputId">ID Magang / NIM</label>
+      <label for="inputId">NIM/NISN</label>
       <input type="text" id="inputId" placeholder="Contoh: 230611020087" autocomplete="off">
     </div>
     <div class="form-group">
@@ -390,7 +390,7 @@
   </div>
 
   <div class="footer-note">
-    Sistem Presensi Digital Magang • PT PLN ICON PLUS
+    Sistem Presensi Digital Magang/PKL • PT PLN ICON PLUS
   </div>
 </div>
 
@@ -470,7 +470,7 @@
     const namaVal = document.getElementById('inputNama').value.trim();
 
     if (!idVal || !namaVal) {
-      showAlert('Harap isi ID Magang/NIM dan Nama Lengkap terlebih dahulu.', 'warn');
+      showAlert('Harap isi NIM/NISN dan Nama Lengkap terlebih dahulu.', 'warn');
       return;
     }
 
@@ -480,7 +480,7 @@
     );
 
     if (!cocok) {
-      showAlert('ID Magang/NIM atau Nama Lengkap tidak ditemukan dalam daftar peserta aktif.', 'err');
+      showAlert('NIM/NISN atau Nama Lengkap tidak ditemukan dalam daftar peserta aktif.', 'err');
       return;
     }
 
@@ -648,7 +648,6 @@
     canvas.height = targetH;
 
     const ctx = canvas.getContext('2d');
-    // Balik horizontal agar hasil foto sesuai tampilan cermin selfie
     ctx.translate(targetW, 0);
     ctx.scale(-1, 1);
     ctx.drawImage(video, 0, 0, targetW, targetH);
