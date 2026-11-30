@@ -399,26 +399,8 @@
 <script>
   const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyFuDKz4eWC_JPyPZwl5ZIRIQNjVnXiVYOgUAFkDt4MbVp8Ifn9c_qTWQ3-0C1YFBwn3g/exec";
 
-  // Data Peserta Terdaftar (Sinkron dengan Sheet Data_Mahasiswa)
-  const DAFTAR_MAHASISWA = [
-    {
-      id_magang: "230611020087",
-      nama_lengkap: "Gabriella Putri Najoan",
-      universitas: "Universitas Sam Ratulangi",
-      jurusan: "Manajemen (Keuangan)",
-      divisi: "Customer Loyalty"
-    },
-    {
-      id_magang: "230611020080",
-      nama_lengkap: "Naura",
-      universitas: "Universitas Sam Ratulangi",
-      jurusan: "Manajemen (Keuangan)",
-      divisi: "HAR Corporate"
-    }
-  ];
-
-  // Pengaturan Lokasi Kantor PT PLN ICON PLUS (Sinkron dengan Sheet Pengaturan_Kantor)
-  const dataKantor = {
+  // Pengaturan Lokasi Kantor Default (Akan diperbarui otomatis dari Sheet Pengaturan_Kantor)
+  let dataKantor = {
     nama_perusahaan: "PT PLN ICON PLUS",
     lat: 1.462479,
     lng: 124.833687,
@@ -463,7 +445,7 @@
     document.getElementById('globalAlert').classList.add('hidden');
   }
 
-  // TAHAP 1: Verifikasi Identitas Peserta
+  // TAHAP 1: Verifikasi Identitas Peserta langsung dari Spreadsheet via JSONP
   function prosesVerifikasi() {
     hideAlert();
     const idVal = document.getElementById('inputId').value.trim();
@@ -474,27 +456,67 @@
       return;
     }
 
-    const cocok = DAFTAR_MAHASISWA.find(m =>
-      m.id_magang === idVal &&
-      m.nama_lengkap.toLowerCase().includes(namaVal.toLowerCase())
-    );
+    const btn = document.getElementById('btnVerify');
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner"></span> Memverifikasi Data...';
 
-    if (!cocok) {
-      showAlert('NIM/NISN atau Nama Lengkap tidak ditemukan dalam daftar peserta aktif.', 'err');
-      return;
+    const callbackName = 'cbVerifikasi_' + Date.now();
+    const scriptTag = document.createElement('script');
+
+    const timeoutTimer = setTimeout(function() {
+      bersihkanJSONP();
+      btn.disabled = false;
+      btn.textContent = 'Lanjutkan Presensi';
+      showAlert('Koneksi ke server melebihi batas waktu. Periksa jaringan internet lalu coba lagi.', 'err');
+    }, 15000);
+
+    function bersihkanJSONP() {
+      clearTimeout(timeoutTimer);
+      delete window[callbackName];
+      if (scriptTag.parentNode) {
+        scriptTag.parentNode.removeChild(scriptTag);
+      }
     }
 
-    dataMahasiswa = cocok;
+    window[callbackName] = function(res) {
+      bersihkanJSONP();
+      btn.disabled = false;
+      btn.textContent = 'Lanjutkan Presensi';
 
-    document.getElementById('dispNama').textContent =
-      dataMahasiswa.nama_lengkap + ' (' + dataMahasiswa.id_magang + ')';
-    document.getElementById('dispMeta').textContent =
-      dataMahasiswa.universitas + ' • ' + dataMahasiswa.jurusan + ' • ' + dataMahasiswa.divisi;
+      if (!res || !res.success) {
+        showAlert(res ? res.message : 'Data tidak ditemukan di Spreadsheet.', 'err');
+        return;
+      }
 
-    document.getElementById('stepVerify').classList.add('hidden');
-    document.getElementById('stepAbsensi').classList.remove('hidden');
+      dataMahasiswa = res.mahasiswa;
+      if (res.kantor) {
+        dataKantor = res.kantor;
+      }
 
-    ubahJenisAbsen();
+      document.getElementById('dispNama').textContent =
+        dataMahasiswa.nama_lengkap + ' (' + dataMahasiswa.id_magang + ')';
+      document.getElementById('dispMeta').textContent =
+        dataMahasiswa.universitas + ' • ' + dataMahasiswa.jurusan + ' • ' + dataMahasiswa.divisi;
+
+      document.getElementById('stepVerify').classList.add('hidden');
+      document.getElementById('stepAbsensi').classList.remove('hidden');
+
+      ubahJenisAbsen();
+    };
+
+    scriptTag.onerror = function() {
+      bersihkanJSONP();
+      btn.disabled = false;
+      btn.textContent = 'Lanjutkan Presensi';
+      showAlert('Gagal memuat skrip server. Pastikan akses Web App Apps Script disetel ke "Siapa saja (Anyone)".', 'err');
+    };
+
+    scriptTag.src = SCRIPT_URL +
+      '?id=' + encodeURIComponent(idVal) +
+      '&nama=' + encodeURIComponent(namaVal) +
+      '&callback=' + callbackName;
+
+    document.body.appendChild(scriptTag);
   }
 
   function kembaliVerifikasi() {
