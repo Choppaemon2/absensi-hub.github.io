@@ -339,7 +339,7 @@
       </select>
     </div>
 
-    <!-- Bagian GPS & Selfie -->
+    <!-- Bagian GPS & Selfie (Sembunyi otomatis jika memilih Izin) -->
     <div id="blokLokasiFoto">
       <!-- GPS -->
       <div class="form-group">
@@ -397,15 +397,35 @@
 <canvas id="compressCanvas" class="hidden"></canvas>
 
 <script>
-  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzBZT0G2_KmzltqMzpQO9pzOe-oWItUneR2OJfmKtmfd3-o97jnfnEtmLwSbHMNiVPL/exec";
+  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyFuDKz4eWC_JPyPZwl5ZIRIQNjVnXiVYOgUAFkDt4MbVp8Ifn9c_qTWQ3-0C1YFBwn3g/exec";
 
-  let dataMahasiswa = null;
-  let dataKantor = {
+  // Data Peserta Terdaftar (Sinkron dengan Sheet Data_Mahasiswa)
+  const DAFTAR_MAHASISWA = [
+    {
+      id_magang: "230611020087",
+      nama_lengkap: "Gabriella Putri Najoan",
+      universitas: "Universitas Sam Ratulangi",
+      jurusan: "Manajemen (Keuangan)",
+      divisi: "Customer Loyalty"
+    },
+    {
+      id_magang: "230611020080",
+      nama_lengkap: "Naura",
+      universitas: "Universitas Sam Ratulangi",
+      jurusan: "Manajemen (Keuangan)",
+      divisi: "HAR Corporate"
+    }
+  ];
+
+  // Pengaturan Lokasi Kantor PT PLN ICON PLUS (Sinkron dengan Sheet Pengaturan_Kantor)
+  const dataKantor = {
     nama_perusahaan: "PT PLN ICON PLUS",
     lat: 1.462479,
     lng: 124.833687,
     radius: 200
   };
+
+  let dataMahasiswa = null;
   let currentLat = null;
   let currentLng = null;
   let imageBase64Data = null;
@@ -443,8 +463,8 @@
     document.getElementById('globalAlert').classList.add('hidden');
   }
 
-  // TAHAP 1: Verifikasi langsung ke baris terbaru di Google Spreadsheet (Anti-Cache)
-  async function prosesVerifikasi() {
+  // TAHAP 1: Verifikasi Identitas Peserta
+  function prosesVerifikasi() {
     hideAlert();
     const idVal = document.getElementById('inputId').value.trim();
     const namaVal = document.getElementById('inputNama').value.trim();
@@ -454,48 +474,27 @@
       return;
     }
 
-    const btn = document.getElementById('btnVerify');
-    btn.disabled = true;
-    btn.innerHTML = '<span class="spinner"></span> Mengecek Data Spreadsheet...';
+    const cocok = DAFTAR_MAHASISWA.find(m =>
+      m.id_magang === idVal &&
+      m.nama_lengkap.toLowerCase().includes(namaVal.toLowerCase())
+    );
 
-    try {
-      const antiCache = Date.now();
-      const url = `${SCRIPT_URL}?action=verify&id=${encodeURIComponent(idVal)}&nama=${encodeURIComponent(namaVal)}&_t=${antiCache}`;
-      const response = await fetch(url, { cache: 'no-store' });
-      const rawText = await response.text();
-
-      let res;
-      try {
-        res = JSON.parse(rawText);
-      } catch (parseErr) {
-        throw new Error('Respons server bukan JSON. Pastikan fungsi doGet(e) di Apps Script sudah di-deploy sebagai Versi Baru.');
-      }
-
-      btn.disabled = false;
-      btn.textContent = 'Lanjutkan Presensi';
-
-      if (!res || !res.success) {
-        showAlert(res ? res.message : 'NIM/NISN atau Nama Lengkap tidak ditemukan atau belum berstatus Aktif.', 'err');
-        return;
-      }
-
-      dataMahasiswa = res.mahasiswa;
-      if (res.kantor) dataKantor = res.kantor;
-
-      document.getElementById('dispNama').textContent =
-        dataMahasiswa.nama_lengkap + ' (' + dataMahasiswa.id_magang + ')';
-      document.getElementById('dispMeta').textContent =
-        dataMahasiswa.universitas + ' • ' + dataMahasiswa.jurusan + ' • ' + dataMahasiswa.divisi;
-
-      document.getElementById('stepVerify').classList.add('hidden');
-      document.getElementById('stepAbsensi').classList.remove('hidden');
-
-      ubahJenisAbsen();
-    } catch (err) {
-      btn.disabled = false;
-      btn.textContent = 'Lanjutkan Presensi';
-      showAlert('Gagal memverifikasi ke Spreadsheet: ' + err.message, 'err');
+    if (!cocok) {
+      showAlert('NIM/NISN atau Nama Lengkap tidak ditemukan dalam daftar peserta aktif.', 'err');
+      return;
     }
+
+    dataMahasiswa = cocok;
+
+    document.getElementById('dispNama').textContent =
+      dataMahasiswa.nama_lengkap + ' (' + dataMahasiswa.id_magang + ')';
+    document.getElementById('dispMeta').textContent =
+      dataMahasiswa.universitas + ' • ' + dataMahasiswa.jurusan + ' • ' + dataMahasiswa.divisi;
+
+    document.getElementById('stepVerify').classList.add('hidden');
+    document.getElementById('stepAbsensi').classList.remove('hidden');
+
+    ubahJenisAbsen();
   }
 
   function kembaliVerifikasi() {
@@ -523,6 +522,7 @@
     }
   }
 
+  // Hitung jarak Haversine (meter)
   function hitungJarakMeter(lat1, lon1, lat2, lon2) {
     const R = 6371000;
     const dLat = (lat2 - lat1) * Math.PI / 180;
@@ -552,6 +552,7 @@
       `Koordinat: ${currentLat.toFixed(6)}, ${currentLng.toFixed(6)} (±${akurasi} m)`;
   }
 
+  // Deteksi GPS (Kompatibel iPadOS, iOS & Android)
   function ambilLokasiGPS() {
     const gpsBox = document.getElementById('gpsStatus');
     gpsBox.className = 'status-box status-info';
@@ -583,6 +584,7 @@
     );
   }
 
+  // Kamera Live WebRTC
   async function mulaiKameraLive() {
     const fotoBox = document.getElementById('fotoStatus');
     const wrapper = document.getElementById('cameraWrapper');
@@ -665,6 +667,7 @@
     fotoBox.textContent = '✅ Foto selfie siap dikirim (' + ukuranKB + ' KB).';
   }
 
+  // TAHAP 2: Kirim seluruh data presensi ke server Apps Script via fetch
   async function kirimPresensi() {
     hideAlert();
     const jenis = document.getElementById('jenisAbsen').value;
