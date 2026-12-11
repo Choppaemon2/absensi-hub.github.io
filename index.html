@@ -445,8 +445,8 @@
     document.getElementById('globalAlert').classList.add('hidden');
   }
 
-  // TAHAP 1: Verifikasi Identitas Peserta langsung dari Spreadsheet via JSONP
-  function prosesVerifikasi() {
+  // TAHAP 1: Verifikasi Identitas Peserta langsung dari Spreadsheet via fetch()
+  async function prosesVerifikasi() {
     hideAlert();
     const idVal = document.getElementById('inputId').value.trim();
     const namaVal = document.getElementById('inputNama').value.trim();
@@ -460,26 +460,28 @@
     btn.disabled = true;
     btn.innerHTML = '<span class="spinner"></span> Memverifikasi Data...';
 
-    const callbackName = 'cbVerifikasi_' + Date.now();
-    const scriptTag = document.createElement('script');
+    try {
+      const url = SCRIPT_URL +
+        '?id=' + encodeURIComponent(idVal) +
+        '&nama=' + encodeURIComponent(namaVal);
 
-    const timeoutTimer = setTimeout(function() {
-      bersihkanJSONP();
-      btn.disabled = false;
-      btn.textContent = 'Lanjutkan Presensi';
-      showAlert('Koneksi ke server melebihi batas waktu. Periksa jaringan internet lalu coba lagi.', 'err');
-    }, 15000);
+      const response = await fetch(url, {
+        method: 'GET',
+        redirect: 'follow'
+      });
 
-    function bersihkanJSONP() {
-      clearTimeout(timeoutTimer);
-      delete window[callbackName];
-      if (scriptTag.parentNode) {
-        scriptTag.parentNode.removeChild(scriptTag);
+      const rawText = await response.text();
+      let res = null;
+
+      try {
+        res = JSON.parse(rawText);
+      } catch (parseErr) {
+        if (rawText.includes('<!DOCTYPE html>') || rawText.includes('<html')) {
+          throw new Error('Server mengembalikan halaman HTML, bukan JSON. Pastikan di Apps Script Anda sudah Deploy > Kelola deployment > Edit > pilih "Versi baru" dan akses "Siapa saja (Anyone)".');
+        }
+        throw new Error('Respons server tidak valid: ' + rawText.substring(0, 100));
       }
-    }
 
-    window[callbackName] = function(res) {
-      bersihkanJSONP();
       btn.disabled = false;
       btn.textContent = 'Lanjutkan Presensi';
 
@@ -502,21 +504,11 @@
       document.getElementById('stepAbsensi').classList.remove('hidden');
 
       ubahJenisAbsen();
-    };
-
-    scriptTag.onerror = function() {
-      bersihkanJSONP();
+    } catch (err) {
       btn.disabled = false;
       btn.textContent = 'Lanjutkan Presensi';
-      showAlert('Gagal memuat skrip server. Pastikan akses Web App Apps Script disetel ke "Siapa saja (Anyone)".', 'err');
-    };
-
-    scriptTag.src = SCRIPT_URL +
-      '?id=' + encodeURIComponent(idVal) +
-      '&nama=' + encodeURIComponent(namaVal) +
-      '&callback=' + callbackName;
-
-    document.body.appendChild(scriptTag);
+      showAlert('Gagal verifikasi: ' + err.message, 'err');
+    }
   }
 
   function kembaliVerifikasi() {
