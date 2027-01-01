@@ -600,6 +600,16 @@
       `<strong>${dalamRadius ? '✅ Dalam Radius Kantor' : '⚠️ Di Luar Radius Kantor'}</strong><br>` +
       `Jarak ke ${dataKantor.nama_perusahaan}: <b>${teksJarak}</b> (Batas: ${dataKantor.radius} m)<br>` +
       `Koordinat: ${currentLat.toFixed(6)}, ${currentLng.toFixed(6)} (±${akurasi} m)`;
+
+    // Update otomatis status wajib isi Keterangan berdasarkan radius
+    const ketLabel = document.getElementById('ketWajibLabel');
+    if (dalamRadius) {
+      ketLabel.textContent = '(Opsional)';
+      ketLabel.style.color = 'var(--muted)';
+    } else {
+      ketLabel.textContent = '(Wajib diisi karena di luar radius kantor)';
+      ketLabel.style.color = 'var(--danger)';
+    }
   }
 
   function ambilLokasiGPS() {
@@ -715,7 +725,7 @@
     fotoBox.textContent = '✅ Foto selfie siap dikirim (' + ukuranKB + ' KB).';
   }
 
-  // TAHAP 2: Kirim seluruh data presensi ke server Apps Script (dengan validasi jenis presensi & cooldown 1 jam)
+  // TAHAP 2: Kirim seluruh data presensi ke server Apps Script
   async function kirimPresensi() {
     hideAlert();
     const jenis = document.getElementById('jenisAbsen').value;
@@ -742,6 +752,7 @@
     if (jenis === 'Izin') {
       if (!ket) {
         showAlert('Harap isi alasan/keterangan izin terlebih dahulu.', 'warn');
+        document.getElementById('keterangan').focus();
         return;
       }
     } else {
@@ -751,6 +762,14 @@
       }
       if (!imageBase64Data) {
         showAlert('Foto selfie wajib diambil lewat Kamera Live sebelum mengirim presensi ' + jenis + '.', 'warn');
+        return;
+      }
+
+      // Wajib isi keterangan jika di luar radius kantor
+      const jarakSaatIni = hitungJarakMeter(currentLat, currentLng, dataKantor.lat, dataKantor.lng);
+      if (jarakSaatIni > dataKantor.radius && !ket) {
+        showAlert('⚠️ Anda berada di luar radius kantor. Harap isi kolom Keterangan/alasan terlebih dahulu.', 'warn');
+        document.getElementById('keterangan').focus();
         return;
       }
     }
